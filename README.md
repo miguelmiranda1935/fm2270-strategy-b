@@ -3,7 +3,7 @@
 Streamlit app for the FM 2270 Financial Modeling group project (Nova SBE), **Group BW**:
 Francisco Pinto, Henrique Cortes, Marta Gama, José Albino, Miguel Miranda.
 
-**Live app:** APP_LINK
+**Live app:** https://fm2270-strategy-b.streamlit.app
 
 ## What it does
 

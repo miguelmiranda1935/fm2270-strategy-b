@@ -10,7 +10,7 @@ import streamlit as st
 
 import strategy as S
 
-REPO_URL = 'REPO_LINK'   # fill in: GitHub repository URL
+REPO_URL = 'https://github.com/miguelmiranda1935/fm2270-strategy-b'
 GROUP = 'Group BW: Francisco Pinto, Henrique Cortes, Marta Gama, José Albino, Miguel Miranda'
 
 st.set_page_config(page_title='Strategy B: trend-filtered portfolio', layout='wide')
