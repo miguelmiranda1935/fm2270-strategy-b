@@ -1,4 +1,4 @@
-# Strategy B: a trend-filtered multi-asset portfolio
+# A trend-filtered multi-asset portfolio for near-retirees
 
 Streamlit app for the FM 2270 Financial Modeling group project (Nova SBE), **Group BW**:
 Francisco Pinto, Henrique Cortes, Marta Gama, José Albino, Miguel Miranda.
@@ -9,8 +9,8 @@ Francisco Pinto, Henrique Cortes, Marta Gama, José Albino, Miguel Miranda.
 
 The strategy holds five ETFs at equal weight: US equities (SPY), international equities (EFA),
 7–10 year US Treasuries (IEF), gold (GLD) and commodities (DBC). At each month-end, an ETF stays
-invested only if its price is above its 10-month moving average; otherwise that slice earns the
-3-month T-bill (adapted from Faber, 2007). The target client is a US near-retiree who cares most
+invested only if its price is above its 8-month moving average; otherwise that slice earns the
+3-month T-bill (adapted from Faber, 2007, who uses a 10-month average). The target client is a US near-retiree who cares most
 about avoiding a large loss.
 
 The user can change one assumption at a time and see the effect on performance against the
@@ -29,10 +29,10 @@ or more, returns by calendar year, and the latest signal.
 
 ## Consistency with the notebook
 
-`strategy.py` contains the same functions as the group notebook (`FM2270_GroupBW_Strategy_B_final.ipynb`):
+`strategy.py` contains the same functions as the group notebook (`FM2270_GroupBW_notebook_final.ipynb`):
 data download, signal, backtest engine, performance measures and crisis episodes. Only the way data and
 parameters are passed changed (arguments instead of notebook globals). With the default settings the app
-shows the prospectus numbers: strategy CAGR 5.98%, Sharpe ratio 0.71, maximum drawdown −11.54%
+shows the prospectus numbers: strategy CAGR 6.95%, Sharpe ratio 0.86, maximum drawdown −9.83%
 (January 2007 – October 2026, net of 0.10% costs). The green banner at the top says when the settings
 are the prospectus settings.
 

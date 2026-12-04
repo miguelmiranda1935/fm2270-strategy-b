@@ -1,7 +1,7 @@
-"""Strategy B: trend-filtered multi-asset portfolio (adapted from Faber, 2007).
+"""Trend-filtered multi-asset portfolio for near-retirees (adapted from Faber, 2007).
 
 Calculation code shared by the Streamlit app. The functions below are copied from the
-group notebook (FM2270_GroupBW_Strategy_B_final.ipynb, sections 1-7) with one change only:
+group notebook (FM2270_GroupBW_notebook_final.ipynb, sections 1-7) with one change only:
 data and parameters are passed as arguments instead of notebook globals. With the default
 settings the app therefore reproduces the notebook's numbers.
 """
@@ -14,7 +14,7 @@ import pandas as pd
 ASSETS = ['SPY', 'EFA', 'IEF', 'GLD', 'DBC']
 ASSET_NAMES = {'SPY': 'US equities (SPY)', 'EFA': 'International equities (EFA)',
                'IEF': 'US Treasuries 7-10y (IEF)', 'GLD': 'Gold (GLD)', 'DBC': 'Commodities (DBC)'}
-WINDOW = 10            # months in the moving average (Faber, 2007)
+WINDOW = 8             # months in the moving average (Faber, 2007, uses 10; see notebook Section 9)
 COST = 0.001           # 0.10% of the value traded
 BELOW = 0.0            # share of a slice kept invested when below its average (0 = all to T-bills)
 DL_START = '2006-01-01'

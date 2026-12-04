@@ -1,4 +1,4 @@
-"""Streamlit app for FM 2270 Group BW: Strategy B, a trend-filtered multi-asset portfolio.
+"""Streamlit app for FM 2270 Group BW: a trend-filtered multi-asset portfolio for near-retirees.
 
 Run locally:  streamlit run app.py
 All calculations come from strategy.py, which mirrors the group notebook.
@@ -13,7 +13,7 @@ import strategy as S
 REPO_URL = 'https://github.com/miguelmiranda1935/fm2270-strategy-b'
 GROUP = 'Group BW: Francisco Pinto, Henrique Cortes, Marta Gama, José Albino, Miguel Miranda'
 
-st.set_page_config(page_title='Strategy B: trend-filtered portfolio', layout='wide')
+st.set_page_config(page_title='Trend-filtered portfolio for near-retirees', layout='wide')
 
 # Series order, colours (validated categorical slots 1-4) and dash patterns (second cue besides colour)
 SERIES = ['Strategy', 'No filter (equal weights)', '60/40', 'S&P 500']
@@ -70,7 +70,7 @@ with st.sidebar:
     st.header('Change an assumption')
     window = st.slider('Moving-average window (months)', 3, 24, key='window',
                        help='Each asset is held only while its month-end price is above the average of its '
-                            'last N month-end prices. Faber (2007) and our prospectus use 10.')
+                            'last N month-end prices. Our prospectus uses 8; Faber (2007) uses 10.')
     below = st.select_slider('Share of a slice kept invested when below its average', [0, 25, 50, 75, 100],
                              key='below', format_func=lambda x: f'{x}%',
                              help='0% = the rule: the whole slice moves to T-bills. 100% = never sell, '
@@ -114,7 +114,7 @@ is_default = all(st.session_state[k] == v for k, v in DEFAULTS.items())
 
 
 # ---------------------------------------------------------------- header
-st.title('Strategy B: a trend-filtered multi-asset portfolio')
+st.title('A trend-filtered multi-asset portfolio for near-retirees')
 st.markdown(
     'Five ETFs at equal weight (US equities, international equities, US Treasuries, gold, commodities). '
     'At each month-end, an ETF stays invested only if its price is above its moving average; otherwise '
