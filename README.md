@@ -61,8 +61,7 @@ Python 3.10 or later.
 
 ## Generative-AI disclosure
 
-The app was built with AI coding assistance (Claude, by Anthropic) for writing the interface and porting
-the notebook functions. The group checked the code and confirmed that, with default settings, the app
+AI (Claude) was used as an assistant: the team defined a north start and wrote an initial code. Then,
+AI coding assistance was used to correct errors, polish the code and go back-and-forth with the team
+in important decisions and helped write the text sections.The group checked the code and confirmed that, with default settings, the app
 reproduces the notebook's numbers.
-
-*Educational project. Not investment advice.*
