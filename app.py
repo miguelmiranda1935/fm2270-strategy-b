@@ -213,6 +213,18 @@ def fmt(v, kind):
 tab_perf, tab_crisis, tab_about = st.tabs(['Performance', 'Large falls', 'Method'])
 
 with tab_perf:
+    # each button in the colour of its line: filled when shown, outlined when hidden
+    text_on = ['#ffffff', '#ffffff', '#10201c', '#2a1e00']   # readable text on each fill colour
+    st.markdown('<style>' + ''.join(
+        f'.st-key-shown button[data-variant="pills"]:nth-of-type({i + 1}) {{border: 2px solid {c} !important;}}'
+        f'.st-key-shown button[data-variant="pills"]:nth-of-type({i + 1})[aria-pressed="true"] '
+        f'{{background: {c} !important;}}'
+        f'.st-key-shown button[data-variant="pills"]:nth-of-type({i + 1})[aria-pressed="true"] p {{color: {t} !important;}}'
+        f'.st-key-shown button[data-variant="pills"]:nth-of-type({i + 1})[aria-pressed="false"] '
+        f'{{background: transparent !important;}}'
+        f'.st-key-shown button[data-variant="pills"]:nth-of-type({i + 1})[aria-pressed="false"] p '
+        f'{{color: {c} !important; opacity: 0.75;}}'
+        for i, (c, t) in enumerate(zip(COLORS, text_on))) + '</style>', unsafe_allow_html=True)
     shown = st.pills('Show in the charts', SERIES, selection_mode='multi', default=SERIES, key='shown',
                      help='Click a portfolio to hide it from both charts; click again to show it.')
     W = pd.DataFrame({k: S.wealth(R[k]) for k in R})
