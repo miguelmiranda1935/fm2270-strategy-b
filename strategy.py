@@ -1,7 +1,7 @@
 """Trend-filtered multi-asset portfolio for near-retirees (adapted from Faber, 2007).
 
 Calculation code shared by the Streamlit app. The functions below are copied from the
-group notebook (FM2270_GroupBW_notebook_final.ipynb, sections 1-7) with one change only:
+group notebook (FM_BW_notebook_final.ipynb, sections 1-7) with one change only:
 data and parameters are passed as arguments instead of notebook globals. With the default
 settings the app therefore reproduces the notebook's numbers.
 """
@@ -229,10 +229,22 @@ def crisis_table(R):
     return pd.DataFrame(rows)
 
 
-def current_signal(px_m, assets, window, end=BT_END):
-    """Price vs moving average at the last month-end of the sample, and next month's position."""
-    p = px_m.loc[:end, assets]
-    sma = p.rolling(window).mean()
-    last = p.index[-1]
-    return last, pd.DataFrame({'Month-end price': p.iloc[-1], f'{window}-month average': sma.iloc[-1],
-                               'Next month': np.where(p.iloc[-1] > sma.iloc[-1], 'Invested', 'T-bills')})
+def months_to_recover(w, start, end):
+    """Months from `start` until the portfolio is back at its value at `start`, counted after its
+    lowest point between `start` and `end` (when the S&P recovers). 0 if it never fell below."""
+    seg = w.loc[start:]
+    low_d = w.loc[start:end].idxmin()
+    if w[low_d] >= w[start]:
+        return 0
+    back = seg.loc[low_d:]
+    back = back[back >= w[start]]
+    return seg.index.get_loc(back.index[0]) if not back.empty else 'not yet'
+
+
+def recovery_table(R):
+    """For each S&P fall of 15% or more: months each portfolio took to get back to its value at the S&P peak."""
+    W_all = {k: wealth(R[k]) for k in R}
+    last = W_all['S&P 500'].index[-1]
+    return pd.DataFrame([{name: months_to_recover(w, peak_d, rec_d if rec_d is not None else last)
+                          for name, w in W_all.items()}
+                         for peak_d, low_d, rec_d, dd in episodes(W_all['S&P 500'])])

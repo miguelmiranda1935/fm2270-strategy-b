@@ -17,19 +17,19 @@ The user can change one assumption at a time and see the effect on performance a
 benchmark (60% SPY / 40% IEF, rebalanced monthly), the S&P 500 and the same ETFs without the filter:
 
 - moving-average window (3–24 months)
-- share of a slice kept invested when its price is below the average
+- share of the stake sold when the price falls below its average
 - transaction cost
-- which ETFs are held
+- which ETFs are held (VNQ, US real estate, can be added for comparison)
 - sample start and end
 - trading at the month-end close or at the next trading day's close
 
-The app shows the growth of 1 dollar, drawdowns, the performance table (annualised return, volatility,
-Sharpe ratio, alpha, beta, information ratio, drawdowns, turnover), losses in every S&P 500 fall of 15%
-or more, returns by calendar year, and the latest signal.
+The app shows the growth of 1 dollar and the drawdowns (each portfolio can be shown or hidden), the main
+performance measures and a fuller table (alpha, beta, information ratio, turnover...), the loss and recovery
+time of each portfolio in every S&P 500 fall of 15% or more, and returns by calendar year.
 
 ## Consistency with the notebook
 
-`strategy.py` contains the same functions as the group notebook (`FM2270_GroupBW_notebook_final.ipynb`):
+`strategy.py` contains the same functions as the group notebook (`FM_BW_notebook_final.ipynb`):
 data download, signal, backtest engine, performance measures and crisis episodes. Only the way data and
 parameters are passed changed (arguments instead of notebook globals). With the default settings the app
 shows the prospectus numbers: strategy CAGR 6.95%, Sharpe ratio 0.86, maximum drawdown −9.83%
