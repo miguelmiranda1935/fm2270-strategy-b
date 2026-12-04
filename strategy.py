@@ -12,8 +12,11 @@ import pandas as pd
 
 # ----- Defaults: identical to Section 1 of the notebook -----
 ASSETS = ['SPY', 'EFA', 'IEF', 'GLD', 'DBC']
+EXTRA = ['VNQ']        # optional in the app only: US real estate (REITs), Faber's (2007) fifth asset, replaced by gold
+ALL_ASSETS = ASSETS + EXTRA
 ASSET_NAMES = {'SPY': 'US equities (SPY)', 'EFA': 'International equities (EFA)',
-               'IEF': 'US Treasuries 7-10y (IEF)', 'GLD': 'Gold (GLD)', 'DBC': 'Commodities (DBC)'}
+               'IEF': 'US Treasuries 7-10y (IEF)', 'GLD': 'Gold (GLD)', 'DBC': 'Commodities (DBC)',
+               'VNQ': 'US real estate (VNQ)'}
 WINDOW = 8             # months in the moving average (Faber, 2007, uses 10; see notebook Section 9)
 COST = 0.001           # 0.10% of the value traded
 BELOW = 0.0            # share of a slice kept invested when below its average (0 = all to T-bills)
@@ -43,7 +46,7 @@ def load_data():
     import yfinance as yf
 
     def _yahoo():
-        d = yf.download(ASSETS, start=DL_START, end=DL_END, auto_adjust=True, progress=False)['Close'][ASSETS]
+        d = yf.download(ALL_ASSETS, start=DL_START, end=DL_END, auto_adjust=True, progress=False)['Close'][ALL_ASSETS]
         if d.dropna(how='all').empty:
             raise RuntimeError('Yahoo Finance returned no data')
         return d

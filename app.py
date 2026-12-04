@@ -14,6 +14,8 @@ REPO_URL = 'https://github.com/miguelmiranda1935/fm2270-strategy-b'
 GROUP = 'Group BW: Francisco Pinto, Henrique Cortes, Marta Gama, José Albino, Miguel Miranda'
 
 st.set_page_config(page_title='Trend-filtered portfolio for near-retirees', layout='wide')
+st.markdown('<style>section[data-testid="stSidebar"] {width: 380px !important; min-width: 380px !important;}</style>',
+            unsafe_allow_html=True)   # a little wider than the default, so labels and dates are not cut off
 
 # Series order, colours (validated categorical slots 1-4) and dash patterns (second cue besides colour)
 SERIES = ['Strategy', 'No filter (equal weights)', '60/40', 'S&P 500']
@@ -22,11 +24,15 @@ DASHES = [[1, 0], [2, 3], [7, 3], [1, 0]]
 WIDTHS = {'Strategy': 2.5, 'No filter (equal weights)': 1.8, '60/40': 1.8, 'S&P 500': 1.4}
 
 SHORT = {'SPY': 'SPY · US stocks', 'EFA': 'EFA · Intl stocks', 'IEF': 'IEF · Treasuries',
-         'GLD': 'GLD · Gold', 'DBC': 'DBC · Commodities'}
+         'GLD': 'GLD · Gold', 'DBC': 'DBC · Commodities', 'VNQ': 'VNQ · US real estate'}
+TIMING = ['At the month-end close (same price as the signal)', 'At the close of the next trading day']
 
-DEFAULTS = dict(window=S.WINDOW, below=0, cost=S.COST * 100, assets=list(S.ASSETS),
+DEFAULTS = dict(window=S.WINDOW, sold=100, cost=S.COST * 100, assets=list(S.ASSETS),
                 first=pd.Timestamp(S.BT_START).strftime('%b %Y'), last=pd.Timestamp(S.BT_END).strftime('%b %Y'),
-                timing='Month-end close (base)')
+                timing=TIMING[0])
+CHANGED_LABELS = [('window', 'moving-average window'), ('sold', 'share sold below the average'),
+                  ('cost', 'transaction cost'), ('assets', 'ETFs held'), ('first', 'sample start'),
+                  ('last', 'sample end'), ('timing', 'when trades are made')]
 
 
 # ---------------------------------------------------------------- data and calculations
@@ -68,31 +74,57 @@ def reset():
 
 with st.sidebar:
     st.header('Change an assumption')
-    window = st.slider('Moving-average window (months)', 3, 24, key='window',
-                       help='Each asset is held only while its month-end price is above the average of its '
-                            'last N month-end prices. Our prospectus uses 8; Faber (2007) uses 10.')
-    below = st.select_slider('Share of a slice kept invested when below its average', [0, 25, 50, 75, 100],
-                             key='below', format_func=lambda x: f'{x}%',
-                             help='0% = the rule: the whole slice moves to T-bills. 100% = never sell, '
-                                  'which is the same as having no filter.')
-    cost = st.slider('Transaction cost (% of value traded)', 0.0, 1.0, step=0.05, key='cost', format='%.2f%%',
-                     help='Paid on every signal change and on rebalancing back to equal weights. '
-                          'Base case 0.10%; Lecture 4 uses 0.50% as a conservative value.')
-    assets = st.multiselect('Assets (equal weights)', S.ASSETS, key='assets', format_func=lambda a: SHORT[a])
-    c_a, c_b = st.columns(2)
-    first = c_a.selectbox('Sample start', list(months), key='first')
-    last = c_b.selectbox('Sample end', list(months), key='last')
-    timing = st.radio('Trade at', ['Month-end close (base)', 'Next trading day close (safer)'], key='timing',
-                      help='Base: trade at the same month-end close used for the signal (Lecture 4: lag 1, '
-                           '"acceptable but slightly optimistic"). Safer: trade at the close of the first '
-                           'trading day of the next month. The benchmarks use the same timing.')
+    st.caption('Change the main assumptions of the strategy and see how the results respond. Under each option you '
+               'can see the setting used in our prospectus; "Reset to prospectus settings" brings them all back.')
+
+    with st.container(border=True):
+        st.markdown('**The trend rule**')
+        window = st.slider('Moving-average window (months)', 3, 24, key='window',
+                           help='Each month, an ETF stays in the portfolio only if its price is above its average '
+                                'over the last N month-ends.')
+        st.caption(f'Prospectus: {DEFAULTS["window"]} months')
+        sold = st.select_slider('Share of the stake sold when the price falls below its average',
+                                [0, 25, 50, 75, 100], key='sold', format_func=lambda x: f'{x}%',
+                                help='When an ETF\'s price falls below its moving average, we sell this share of our '
+                                     'stake in it and put the money in 3-month T-bills. 0% means never selling, '
+                                     'which is the same as having no filter.')
+        st.caption('Prospectus: 100% (the whole stake moves to T-bills)')
+
+    with st.container(border=True):
+        st.markdown('**ETFs held**')
+        st.caption('The money is split equally between the ETFs selected (5 ETFs = 20% each, 4 = 25%, ...).')
+        assets = st.multiselect('ETFs held', S.ALL_ASSETS, key='assets', format_func=lambda a: SHORT[a],
+                                label_visibility='collapsed')
+        st.caption('Prospectus: SPY, EFA, IEF, GLD and DBC, 20% each.')
+        st.caption('VNQ (US real estate) is not in our portfolio. It is the fifth asset in Faber (2007), which we '
+                   'replaced with gold: add VNQ and remove GLD to compare the two versions.')
+
+    with st.container(border=True):
+        st.markdown('**Costs and trading**')
+        cost = st.slider('Transaction cost (% of value traded)', 0.0, 1.0, step=0.05, key='cost', format='%.2f%%',
+                         help='Paid on every purchase or sale: when a signal changes, and when the portfolio is '
+                              'brought back to equal weights each month.')
+        st.caption('Prospectus: 0.10%')
+        timing = st.radio('When trades are made', TIMING, key='timing',
+                          help='The signal uses each month\'s closing price. The first option assumes we can trade at '
+                               'that same price; the second waits one day after seeing the signal, which is more '
+                               'realistic. The 60/40 and the S&P 500 use the same timing.')
+        st.caption('Prospectus: at the month-end close')
+
+    with st.container(border=True):
+        st.markdown('**Sample period**')
+        c_a, c_b = st.columns(2)
+        first = c_a.selectbox('Start', list(months), key='first')
+        last = c_b.selectbox('End', list(months), key='last')
+        st.caption(f'Prospectus: {DEFAULTS["first"]} to {DEFAULTS["last"]}')
+
     st.button('Reset to prospectus settings', width='stretch', on_click=reset)
 
 if not assets:
     st.warning('Pick at least one asset in the sidebar.')
     st.stop()
 
-next_day = timing.startswith('Next')
+next_day = timing == TIMING[1]
 start, end = months[first], months[last]
 full_end = end
 end = min(end, pd.Timestamp(S.EX_END)) if next_day else end
@@ -108,7 +140,7 @@ if len(px_m.loc[start:end]) < 36:
     st.warning('Choose a sample of at least 3 years.')
     st.stop()
 
-res, R, G, rf, tab = compute(tuple(assets), window, below / 100, cost / 100,
+res, R, G, rf, tab = compute(tuple(assets), window, (100 - sold) / 100, cost / 100,
                              str(start.date()), str(end.date()), next_day)
 is_default = all(st.session_state[k] == v for k, v in DEFAULTS.items())
 
@@ -123,11 +155,9 @@ st.markdown(
 st.caption(GROUP)
 
 if is_default:
-    st.success('These are the prospectus settings: every number below matches our notebook.')
+    st.caption('Default settings = the prospectus. Change any assumption in the sidebar to see its effect.')
 else:
-    changed = [label for k, label in [('window', 'window'), ('below', 'share kept when below'), ('cost', 'cost'),
-                                      ('assets', 'assets'), ('first', 'sample start'), ('last', 'sample end'), ('timing', 'trading time')]
-               if st.session_state[k] != DEFAULTS[k]]
+    changed = [label for k, label in CHANGED_LABELS if st.session_state[k] != DEFAULTS[k]]
     st.info('You changed: ' + ', '.join(changed) + '. Numbers differ from the prospectus. '
             'Use "Reset to prospectus settings" in the sidebar to go back.')
 for n in notes:
@@ -186,7 +216,7 @@ with tab_perf:
                     width='stretch')
 
     st.subheader('Performance measures')
-    rows = [('Annualised return, mean x 12 (course measure)', 'Annualised return, mean × 12 (course measure)', 'pct'),
+    rows = [('Annualised return, mean x 12 (course measure)', 'Annualised return, mean × 12 (arithmetic)', 'pct'),
             ('Annualised return, CAGR (geometric)', 'Annualised return, CAGR', 'pct'),
             ('Annualised volatility', 'Annualised volatility', 'pct'),
             ('Sharpe ratio', 'Sharpe ratio', 'num'),
@@ -219,7 +249,7 @@ with tab_perf:
     st.dataframe(show, width='stretch', height=(len(rows) + 1) * 35 + 3)
     st.caption('Sharpe ratio uses the 3-month T-bill. Alpha and beta come from a regression of monthly excess '
                'returns on the 60/40\'s excess returns; alpha is annualised (× 12), beta is not. |t| > 1.96 means '
-               'significant at 5%. CAGR is what an investor actually earns; mean × 12 is the course measure.')
+               'significant at 5%. CAGR is what an investor actually earns; mean × 12 is the arithmetic average.')
 
 with tab_crisis:
     st.subheader('Every S&P 500 fall of 15% or more in the sample')
